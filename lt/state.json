@@ -1,0 +1,10 @@
+{
+ "key": "fallback",
+ "urls": {
+  "tanner": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/fallback_tanner.jpg",
+  "logan": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/fallback_logan.jpg",
+  "jesus": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/fallback_jesus.jpg"
+ },
+ "reason": "no complete rows in the sheet",
+ "published": "2026-12-02T16:26:31.756951-07:00"
+}
