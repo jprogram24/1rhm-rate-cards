@@ -45,7 +45,7 @@ Never create a contact. If none has +14809938554, say so in your reply.
 9. **Send.** `python3 kit/agents.py batches /tmp/agents.json` prints arrays of up to 100 IDs. For each batch: `contacts.create-association`,
    params `{"path":{"type":"add"},"body":{"contacts":[...],"tags":["send rate card"]}}`, idempotencyKey `ratecard-tag-<date>-b<n>`. Check `errorCount` is 0.
    The published GHL workflow "Friday Rate Card" removes the tag and texts each agent their LO's card.
-10. **Lock.** Write `sent/<date>.json` with the rates, per-LO counts and time sent; commit and push.
+10. **Lock.** Write `sent/<date>.json` with `{"rates":"Conv x% / FHA y% / VA z%","counts":{...per LO...},"total":N,"sent_at_ms":<epoch milliseconds when tagging started>}`; commit and push. Do NOT commit agent names or phone numbers (the repo is public).
 11. **Verify.** Wait about a minute, then search for contacts with tag `send rate card`; total should be 0 (the workflow picked them all up). Note it if not.
 12. **Text Jesse**: "Rate cards sent to <N> agents: Logan <n>, Jesse <n>, Tanner <n>, Jesus <n>, Joseph <n>. Conv <x>% / FHA <y>% / VA <z>%." Reply with the same line.
 
@@ -56,3 +56,18 @@ If the run includes the words "TEST RUN":
 - In step 7 update ONLY Jesse's custom value (`miI8noRGN2nhOOUlhu9O`) with `<date>_test_jesse.jpg`.
 - Skip steps 8 to 10. Instead tag ONLY Jesse's own contact (found by +14809938554, it is assigned to Jesse) with `send rate card`.
 - Step 11 as normal for that one contact. Step 12 text: "TEST complete: the Friday rate card task ran on its own. Your test card should arrive as a separate text from your GHL number."
+
+# 5 PM recap email (separate task, Fridays ~5 PM)
+Only if `sent/<date>.json` exists for today (or a TEST run). Otherwise reply "No send today, no recap" and stop.
+1. Repo as in step 0. Read `sent/<date>.json` for `rates` and `sent_at_ms`.
+2. Rebuild the agent list exactly as in step 8 into /tmp/agents.json (same filter; it reflects who is on each LO's list now).
+3. Replies: `search-conversation`, params `{"query":{"locationId":"eQCZcM2V2DPoVQrxxwCH","lastMessageDirection":"inbound","sort":"desc","sortBy":"last_message_date","limit":100}}`.
+   Save each result and run `python3 kit/recap.py replies /tmp/agents.json <sent_at_ms> /tmp/replies.json <file>`. If the oldest date printed is still >= sent_at_ms,
+   fetch the next page (add `"startAfterDate": <that oldest date>`) and repeat.
+4. `python3 kit/recap.py emails /tmp/agents.json /tmp/replies.json <date> "<rates>" "" /tmp/recap` writes one HTML per LO + summary.html + subjects.json.
+5. Send each LO email with `send-a-new-message`: `{"body":{"type":"Email","contactId":"<contactId from subjects.json>","emailTo":"<LO email>","emailCc":["jessesingh@1rhm.com"],"subject":"<subject>","html":"<contents of /tmp/recap/<lo>.html>","attachments":["<card URL>"]}}`, idempotencyKey `ratecard-recap-<lo>-<date>`.
+   For Jesse's own email leave out emailCc. Then send summary.html to Jesse's email contact (`1Ld3rIQMt8ceZmoXORl1`, emailTo jessesingh@1rhm.com), subject from subjects.json, no attachment.
+6. Reply with one line: emails sent and reply count.
+
+TEST recap: use the most recent `sent/*.json` if there is none for today; if none exist at all, use rates "Conv 6.490% / FHA 6.125% / VA 6.125%", sent_at_ms = 7 days ago, and the latest `cards/*_test_*.jpg` date with CARDTAG `_test`.
+Build everything, but send ONLY Jesse's own LO email and the summary, both to jessesingh@1rhm.com, subjects prefixed "TEST: ". Email no one else.
