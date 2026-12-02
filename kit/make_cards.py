@@ -17,22 +17,26 @@ DEFAULT_A = {"loan": 400000, "lock": 30, "conv_fico": 780, "conv_down": 0.20,
 
 p = argparse.ArgumentParser()
 p.add_argument('--date', required=True)
-p.add_argument('--rates', required=True)
+p.add_argument('--rates', default='')
 p.add_argument('--prev-date')
 p.add_argument('--prev')
 p.add_argument('--assumptions')
 p.add_argument('--tag', default='')
 p.add_argument('--only', default='')
+p.add_argument('--variant', default='agent', choices=['agent','consumer','fallback'])
+p.add_argument('--outdir', default='cards')
 a = p.parse_args()
 
 d = dt.date.fromisoformat(a.date)
+if a.variant == 'fallback':
+    a.rates = '6,6.1,6,6.1,6,6.1'  # placeholders, not shown on the fallback card
 vals = [float(x) for x in a.rates.split(',')]
 if len(vals) != 6:
     print('HOLD: need exactly 6 numbers (rate/APR for Conv, FHA, VA)'); sys.exit(2)
 R = {'conv': vals[0:2], 'fha': vals[2:4], 'va': vals[4:6]}
 A = dict(DEFAULT_A, **(json.loads(a.assumptions) if a.assumptions else {}))
 P, prev_date = {}, None
-if a.prev and a.prev_date:
+if a.prev and a.prev_date and a.variant == 'agent':
     pv = [float(x) for x in a.prev.split(',')]
     P = {'conv': pv[0], 'fha': pv[1], 'va': pv[2]}
     prev_date = dt.date.fromisoformat(a.prev_date)
@@ -89,15 +93,21 @@ disc = (f"Rates as of {d.month}/{d.day}/{d.year}, subject to change without noti
         f"owner-occupied single-family home, ${A['loan']:,.0f} loan amount, {int(A['lock'])}-day lock, stated FICO and down "
         "payment. FHA APR includes upfront and annual MIP; VA APR includes funding fee (first use). Not a commitment "
         "to lend; subject to credit approval. 1st Rate Home Mortgage, Inc. NMLS #37411 · Equal Housing Opportunity.")
-tpl = open(os.path.join(KIT, 'card_template.html')).read()
+tpl = open(os.path.join(KIT, {'consumer': 'card_template_consumer.html', 'fallback': 'card_template_fallback.html'}.get(a.variant, 'card_template.html'))).read()
+if a.variant == 'fallback':
+    disc = ('Rates are subject to change without notice. Not a commitment to lend; subject to credit approval. '
+            '1st Rate Home Mortgage, Inc. NMLS #37411 · Equal Housing Opportunity.')
+if a.variant == 'consumer':
+    disc = disc.replace('Examples assume', 'Sample rates for illustration only; your rate may differ. Examples assume')
 page = (tpl.replace('{{DATE_PILL}}', f"{d.strftime('%a')} · {d.strftime('%b')} {d.day}, {d.year}")
-        .replace('{{ROWS}}', rows).replace('{{DISCLAIMER}}', disc))
+        .replace('{{ROWS}}', rows).replace('{{DISCLAIMER}}', disc)
+        .replace('url(fonts/', 'url(file://' + os.path.join(KIT, 'fonts') + '/'))
 
 from playwright.sync_api import sync_playwright
 from PIL import Image
 los = json.load(open(os.path.join(KIT, 'los.json')))
 only = [x for x in a.only.split(',') if x]
-os.makedirs(os.path.join(ROOT, 'cards'), exist_ok=True)
+os.makedirs(os.path.join(ROOT, a.outdir), exist_ok=True)
 tmp = os.path.join(ROOT, '.build'); os.makedirs(tmp, exist_ok=True)
 out = []
 with sync_playwright() as pw:
@@ -112,7 +122,7 @@ with sync_playwright() as pw:
         f = os.path.join(tmp, f"{lo['id']}.html"); open(f, 'w').write(h)
         pg.goto('file://' + f); pg.wait_for_timeout(400)
         png = os.path.join(tmp, f"{lo['id']}.png"); pg.screenshot(path=png)
-        dest = os.path.join(ROOT, 'cards', f"{a.date}{a.tag}_{lo['id']}.jpg")
+        dest = os.path.join(ROOT, a.outdir, f"{a.date}{a.tag}_{lo['id']}.jpg")
         Image.open(png).convert('RGB').save(dest, 'JPEG', quality=80, optimize=True, progressive=True)
         out.append(os.path.relpath(dest, ROOT))
     b.close()

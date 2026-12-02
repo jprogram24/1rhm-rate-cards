@@ -1,0 +1,43 @@
+name: LendingTree rate cards
+on:
+  schedule:
+    - cron: '*/15 12-23 * * *'   # 5:00 AM - 4:45 PM Arizona
+    - cron: '*/15 0-3 * * *'     # 5:00 PM - 8:45 PM Arizona
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: lt-rate-cards
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: Install renderer
+        run: |
+          pip install -q playwright pillow
+          python -m playwright install --with-deps chromium
+      - name: Check the sheet and render cards
+        run: python3 kit/lt_update.py prepare
+      - name: Push new cards
+        run: |
+          if [ -f lt/pending.json ]; then
+            git config user.name "lt-rate-cards bot"
+            git config user.email "noreply@github.com"
+            git add cards/lt lt/pending.json
+            git commit -qm "LT rate cards: $(python3 -c "import json;print(json.load(open('lt/pending.json'))['key'])")"
+            git push -q
+          fi
+      - name: Load cards into GoHighLevel
+        env:
+          GHL_TOKEN: ${{ secrets.GHL_TOKEN }}
+        run: |
+          if [ -f lt/pending.json ]; then
+            python3 kit/lt_update.py publish
+            git add -A lt
+            git commit -qm "LT rate cards published" && git push -q
+          fi
