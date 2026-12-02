@@ -3,8 +3,20 @@
  "location_id": "eQCZcM2V2DPoVQrxxwCH",
  "repo_raw_base": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/",
  "los": [
-  {"id": "tanner", "customValueName": "LT Rate Card - Tanner", "customValueId": ""},
-  {"id": "logan",  "customValueName": "LT Rate Card - Logan",  "customValueId": ""},
-  {"id": "jesus",  "customValueName": "LT Rate Card - Jesus",  "customValueId": ""}
+  {
+   "id": "tanner",
+   "customValueName": "LT Rate Card - Tanner",
+   "customValueId": "FYZH49cKOERTyoI5cMKD"
+  },
+  {
+   "id": "logan",
+   "customValueName": "LT Rate Card - Logan",
+   "customValueId": "MxI5aUnKkHHRgOcRDHOF"
+  },
+  {
+   "id": "jesus",
+   "customValueName": "LT Rate Card - Jesus",
+   "customValueId": "21z9X6QC9lU4nBcUMEQW"
+  }
  ]
 }
