@@ -1,10 +1,10 @@
 {
- "key": "2026-12-03|7.125,7.335,6.625,7.442,6.375,6.662",
+ "key": "fallback",
  "urls": {
-  "tanner": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/2026-12-03_30058db2_tanner.jpg",
-  "logan": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/2026-12-03_30058db2_logan.jpg",
-  "jesus": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/2026-12-03_30058db2_jesus.jpg"
+  "tanner": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/fallback_tanner.jpg",
+  "logan": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/fallback_logan.jpg",
+  "jesus": "https://raw.githubusercontent.com/jprogram24/1rhm-rate-cards/main/cards/lt/fallback_jesus.jpg"
  },
- "reason": "",
- "published": "2026-12-03T15:06:32.472374-07:00"
+ "reason": "no fresh rates in the sheet",
+ "published": "2026-12-04T04:02:10.696010-07:00"
 }
