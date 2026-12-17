@@ -21,6 +21,8 @@ jobs:
         run: |
           pip install -q playwright pillow
           python -m playwright install --with-deps chromium
+      - name: Get the latest published state
+        run: git pull -q --rebase origin main
       - name: Check the sheet and render cards
         run: python3 kit/lt_update.py prepare
       - name: Push new cards
@@ -30,7 +32,7 @@ jobs:
             git config user.email "noreply@github.com"
             git add cards/lt lt/pending.json
             git commit -qm "LT rate cards: $(python3 -c "import json;print(json.load(open('lt/pending.json'))['key'])")"
-            git push -q
+            git pull -q --rebase origin main && git push -q
           fi
       - name: Load cards into GoHighLevel
         env:
@@ -39,5 +41,5 @@ jobs:
           if [ -f lt/pending.json ]; then
             python3 kit/lt_update.py publish
             git add -A lt
-            git commit -qm "LT rate cards published" && git push -q
+            git commit -qm "LT rate cards published" && git pull -q --rebase origin main && git push -q
           fi
